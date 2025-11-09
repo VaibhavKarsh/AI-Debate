@@ -1,4 +1,4 @@
-"""Phase 4 Component 6: Security Service"""
+"""Security Service"""
 from typing import Dict, List, Optional
 from datetime import datetime, timedelta
 from pydantic import BaseModel, ConfigDict, field_serializer

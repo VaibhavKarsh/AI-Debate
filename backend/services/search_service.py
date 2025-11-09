@@ -1,4 +1,4 @@
-"""Phase 4 Component 4: Search Service"""
+"""Search Service"""
 from datetime import datetime
 from enum import Enum
 from typing import List, Dict, Any, Optional

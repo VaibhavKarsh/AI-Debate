@@ -1,4 +1,4 @@
-"""Phase 4 Component 8: DevOps Configuration"""
+"""DevOps Configuration"""
 import json
 from typing import Dict, Any, List
 from datetime import datetime

@@ -1,4 +1,4 @@
-"""Phase 4 Component 7: Export Service"""
+"""Export Service"""
 from enum import Enum
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, ConfigDict, field_serializer

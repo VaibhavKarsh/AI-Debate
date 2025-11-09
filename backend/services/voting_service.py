@@ -1,5 +1,5 @@
 """
-Phase 5: Voting Service
+Voting Service
 Business logic for voting, reactions, side selection, and engagement tracking.
 """
 

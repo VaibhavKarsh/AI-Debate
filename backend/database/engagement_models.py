@@ -1,5 +1,5 @@
 """
-Phase 5: User Engagement Models
+User Engagement Models
 Database models for voting, reactions, side selection, and engagement tracking.
 """
 

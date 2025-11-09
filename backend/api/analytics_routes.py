@@ -1,5 +1,5 @@
 """
-Analytics API endpoints for Phase 2.
+Analytics API endpoints.
 Provides statistics, trends, and performance metrics.
 """
 

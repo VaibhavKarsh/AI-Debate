@@ -1,4 +1,4 @@
-"""Comprehensive test suite for Debate Platform Phase 1."""
+"""Comprehensive test suite for Debate Platform."""
 
 import pytest
 import asyncio

@@ -1,5 +1,5 @@
 """
-Phase 5: User Engagement Testing
+User Engagement Testing
 Comprehensive tests for voting, reactions, side selection, and engagement features.
 """
 

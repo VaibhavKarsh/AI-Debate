@@ -1,4 +1,4 @@
-"""Phase 4 Component 5: Moderation Service"""
+"""Moderation Service"""
 from enum import Enum
 from typing import List, Optional, Dict
 from pydantic import BaseModel, Field, ConfigDict, field_serializer

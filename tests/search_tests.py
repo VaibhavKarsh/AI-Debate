@@ -1,4 +1,4 @@
-"""Phase 4 Component 4: Search Tests"""
+"""Search Tests"""
 import pytest
 from datetime import datetime, timedelta
 from backend.services.search_service import (

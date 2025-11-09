@@ -130,7 +130,7 @@ app.include_router(websocket_router)
 # Include Notification routes
 app.include_router(notification_router)
 
-# Include Engagement routes (Phase 5)
+# Include Engagement routes
 app.include_router(engagement_router)
 
 

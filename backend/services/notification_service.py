@@ -1,5 +1,5 @@
 """
-Phase 4 Component 2: Notification Service
+Notification Service
 Manages all notification operations: email, in-app, and push-ready.
 """
 

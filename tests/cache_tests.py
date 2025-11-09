@@ -1,4 +1,4 @@
-"""Phase 4 Component 3: Cache Tests"""
+"""Cache Tests"""
 import pytest
 import asyncio
 from backend.services.cache_service import CacheService, CacheEntry, CacheDecorator, PerformanceMonitor

@@ -1,5 +1,5 @@
 """
-Phase 5: Voting and Engagement API Routes
+Voting and Engagement API Routes
 REST endpoints for voting, reactions, side selection, and engagement features.
 """
 

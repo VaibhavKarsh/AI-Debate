@@ -1,4 +1,4 @@
-"""Phase 4 Component 6: Security Tests"""
+"""Security Tests"""
 import pytest
 from backend.services.security_service import (
     SecurityService, RateLimiter, RateLimitConfig, 

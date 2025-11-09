@@ -1,5 +1,5 @@
 """
-Phase 4 Component 1: WebSocket Real-Time System Tests
+WebSocket Real-Time System Tests
 Comprehensive testing of real-time debate communication.
 """
 

@@ -1,4 +1,4 @@
-"""Phase 4 Component 7: Export Tests"""
+"""Export Tests"""
 import pytest
 import asyncio
 from backend.services.export_service import (

@@ -1,5 +1,5 @@
 """
-Authentication API endpoints for Phase 2.
+Authentication API endpoints.
 Handles user registration, login, token refresh, and account management.
 """
 

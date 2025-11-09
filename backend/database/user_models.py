@@ -1,11 +1,11 @@
 """
 User models for database persistence.
-Includes User, UserProfile, and UserStatistics models for Phase 2.
+Includes User, UserProfile, and UserStatistics models.
 """
 
 from sqlalchemy import Column, String, DateTime, Text, Integer, Float, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 from database.db import Base
 

@@ -1,4 +1,4 @@
-"""Phase 4 Component 5: Moderation Tests"""
+"""Moderation Tests"""
 import pytest
 from backend.services.moderation_service import (
     ModerationService, ViolationType, FlagStatus, 

@@ -1,4 +1,4 @@
-"""Phase 4 Component 8: DevOps Tests"""
+"""DevOps Tests"""
 import pytest
 import json
 from backend.services.devops_service import (

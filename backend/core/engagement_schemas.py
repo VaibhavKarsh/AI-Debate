@@ -1,5 +1,5 @@
 """
-Phase 5: User Engagement Pydantic Models
+User Engagement Pydantic Models
 Request/response schemas for voting, reactions, and engagement features.
 """
 

@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_HOURS: int = 24  # 24 hours
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30  # 30 days
     
-    # ==================== Email Configuration (for Phase 2) ====================
+    # ==================== Email Configuration ====================
     SMTP_SERVER: Optional[str] = None
     SMTP_PORT: int = 587
     SMTP_USERNAME: Optional[str] = None

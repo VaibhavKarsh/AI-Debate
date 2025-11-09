@@ -1011,7 +1011,7 @@ def main():
     """Main app"""
     st.markdown("<h1 style='text-align: center;'>🏆 AI Tournament Debate Arena</h1>", unsafe_allow_html=True)
     
-    # Setup phase
+    # Configuration phase
     if not st.session_state.debate_id:
         st.markdown("### 🎬 Configure Tournament")
         

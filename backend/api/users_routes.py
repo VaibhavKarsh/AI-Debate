@@ -1,5 +1,5 @@
 """
-User management API endpoints for Phase 2.
+User management API endpoints.
 Handles user profiles, statistics, and social features.
 """
 
