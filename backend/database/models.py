@@ -5,7 +5,7 @@ Defines the schema for storing debates, turns, and votes.
 
 from sqlalchemy import Column, String, DateTime, Text, Integer, Enum, Float, ForeignKey
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timezone, timezone
 import uuid
 from database.db import Base
 from core.models import DebateStatus, DifficultyLevel, VoteType
@@ -25,15 +25,15 @@ class DebateModel(Base):
     # Debate metadata
     topic = Column(String(500), nullable=False, index=True)
     difficulty = Column(String(20), default="normal", nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     completed_at = Column(DateTime, nullable=True)
     status = Column(String(20), default="active", nullable=False)
     
     # Model configuration (NEW)
-    agent_model = Column(String(100), default="qwen2.5:1.5b", nullable=False)  # Model for 5 debating agents
-    judge_model = Column(String(100), default="qwen2.5:3b", nullable=False)  # Model for 3 judges
-    curator_model = Column(String(100), default="qwen2.5:3b", nullable=False)  # Model for curator
+    agent_model = Column(String(100), default="qwen3:1.7b", nullable=False)  # Model for 5 debating agents
+    judge_model = Column(String(100), default="qwen3:4b", nullable=False)  # Model for 3 judges
+    curator_model = Column(String(100), default="cogito:8b", nullable=False)  # Model for curator
     
     # Tournament structure
     current_round = Column(Integer, default=1, nullable=False)  # 1 or 2
@@ -100,7 +100,7 @@ class TurnModel(Base):
     round_number = Column(Integer, default=1, nullable=False)  # Which round (1 or 2)
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     generation_time_ms = Column(Integer, default=0)  # How long response took to generate
     
     # Relationship to debate
@@ -174,7 +174,7 @@ class VoteModel(Base):
     user_id = Column(String(50), nullable=True)
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
     
     # Relationships
     debate = relationship("DebateModel", back_populates="votes")
@@ -222,7 +222,7 @@ class ScoreModel(Base):
     total_score = Column(Float, default=0.0)  # Sum of all components
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     
     # Relationship
     debate = relationship("DebateModel", back_populates="scores")
@@ -266,7 +266,7 @@ class AnnouncementModel(Base):
     content = Column(Text, nullable=False)  # The actual announcement text
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
     
     # Relationship
     debate = relationship("DebateModel", back_populates="announcements")
@@ -303,7 +303,7 @@ class DebateArchiveModel(Base):
     debate_json = Column(Text, nullable=False)  # Stores JSON of complete debate
     
     # Metadata
-    archived_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    archived_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     
     def __repr__(self):
         return f"<DebateArchive(id={self.id}, original_debate_id={self.original_debate_id})>"
@@ -327,8 +327,8 @@ class Template(Base):
     description = Column(Text, nullable=True)
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     def __repr__(self):
         return f"<Template(id={self.id}, title={self.title}, category={self.category})>"

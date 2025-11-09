@@ -5,7 +5,7 @@ Provides aggregated statistics, trends, and performance data.
 
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc, and_
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any
 from database.models import DebateModel, TurnModel, VoteModel
 from database.user_models import User, UserStatistics
@@ -19,7 +19,7 @@ class AnalyticsService:
         """
         Get engagement metrics for all users in the last N days.
         """
-        cutoff_date = datetime.utcnow() - timedelta(days=days)
+        cutoff_date = datetime.now(timezone.utc)() - timedelta(days=days)
         
         # Total users created in period
         new_users = db.query(func.count(User.id)).filter(
@@ -47,7 +47,7 @@ class AnalyticsService:
             "new_debates": new_debates,
             "new_turns": new_turns,
             "new_votes": new_votes,
-            "timestamp": datetime.utcnow()
+            "timestamp": datetime.now(timezone.utc)()
         }
     
     @staticmethod
@@ -179,7 +179,7 @@ class AnalyticsService:
         result = []
         
         for i in range(days):
-            date = datetime.utcnow() - timedelta(days=days - i - 1)
+            date = datetime.now(timezone.utc)() - timedelta(days=days - i - 1)
             date_start = date.replace(hour=0, minute=0, second=0, microsecond=0)
             date_end = date_start + timedelta(days=1)
             
@@ -263,7 +263,7 @@ class AnalyticsService:
             avg_turns_per_debate = round(total_turns_val / total_debates, 2)
         
         # Active users (with at least one debate in last 30 days)
-        cutoff = datetime.utcnow() - timedelta(days=30)
+        cutoff = datetime.now(timezone.utc)() - timedelta(days=30)
         active_users = db.query(func.count(func.distinct(DebateModel.creator_id))).filter(
             DebateModel.created_at >= cutoff
         ).scalar() or 0
@@ -275,5 +275,5 @@ class AnalyticsService:
             "total_turns": total_turns,
             "total_votes": total_votes,
             "average_turns_per_debate": avg_turns_per_debate,
-            "timestamp": datetime.utcnow()
+            "timestamp": datetime.now(timezone.utc)()
         }

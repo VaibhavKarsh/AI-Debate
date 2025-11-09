@@ -5,7 +5,7 @@ Handles debate creation, turn execution, voting, and storage.
 
 import logging
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, List
 from sqlalchemy.orm import Session
 from database.models import DebateModel, TurnModel, VoteModel, DebateArchiveModel
@@ -97,7 +97,7 @@ class DebateService:
             raise ValueError(f"Debate not found: {debate_id}")
         
         debate.status = DebateStatus.COMPLETED.value
-        debate.completed_at = datetime.utcnow()
+        debate.completed_at = datetime.now(timezone.utc)
         
         # Archive if enabled
         if settings.DEBATES_ARCHIVE_ENABLED:

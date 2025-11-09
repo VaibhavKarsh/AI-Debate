@@ -5,7 +5,7 @@ Database models for voting, reactions, side selection, and engagement tracking.
 
 from sqlalchemy import Column, String, DateTime, Text, Integer, Float, ForeignKey, Boolean, JSON
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 from database.db import Base
 
@@ -30,8 +30,8 @@ class ArgumentVote(Base):
     vote_type = Column(String(20), default="upvote", nullable=False)  # "upvote", "star_rating"
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     # Relationships
     debate = relationship("DebateModel", foreign_keys=[debate_id])
@@ -77,8 +77,8 @@ class AgentVote(Base):
     comment = Column(Text, nullable=True)
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     # Relationships
     debate = relationship("DebateModel", foreign_keys=[debate_id])
@@ -124,8 +124,8 @@ class SideSelection(Base):
     selection_count = Column(Integer, default=1, nullable=False)  # Tracks how many times user switched
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     last_switched_at = Column(DateTime, nullable=True)
     
     # Relationships
@@ -170,7 +170,7 @@ class Reaction(Base):
     emoji = Column(String(10), nullable=False)  # Actual emoji character
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
     
     # Relationships
     debate = relationship("DebateModel", foreign_keys=[debate_id])
@@ -212,7 +212,7 @@ class ArgumentBookmark(Base):
     is_public = Column(Boolean, default=False, nullable=False)  # Can others see this bookmark?
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
     
     # Relationships
     debate = relationship("DebateModel", foreign_keys=[debate_id])
@@ -263,8 +263,8 @@ class EngagementMetrics(Base):
     engagement_score = Column(Float, default=0.0, nullable=False)
     
     # Metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     # Relationships
     debate = relationship("DebateModel", foreign_keys=[debate_id])
@@ -313,7 +313,7 @@ class VoteAggregation(Base):
     average_rating = Column(Float, default=0.0, nullable=False)
     
     # Metadata
-    last_updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    last_updated = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
     
     # Relationships
     debate = relationship("DebateModel", foreign_keys=[debate_id])
@@ -373,7 +373,7 @@ class DebateSummary(Base):
     justification = Column(Text, nullable=True)
     
     # Metadata
-    generated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    generated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     
     # Relationships
     debate = relationship("DebateModel", foreign_keys=[debate_id])

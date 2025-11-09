@@ -4,7 +4,7 @@ Handles different types of WebSocket messages.
 """
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 from pydantic import BaseModel, Field, ConfigDict
 from enum import Enum
@@ -45,7 +45,7 @@ class MessageType(str, Enum):
 class BaseMessage(BaseModel):
     """Base WebSocket message"""
     type: MessageType
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     user_id: str
     username: str
     debate_id: str
@@ -161,7 +161,7 @@ class MessageHandler:
         await manager.update_heartbeat(user_id, debate_id)
         return {
             "type": "heartbeat_ack",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     async def handle_chat_message(self, manager, user_id: str, debate_id: str, data: Dict) -> Optional[Dict]:
@@ -175,7 +175,7 @@ class MessageHandler:
             "username": data.get("username", "Unknown"),
             "debate_id": debate_id,
             "content": data["content"],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "message_id": data.get("message_id")
         }
         
@@ -189,7 +189,7 @@ class MessageHandler:
             "user_id": user_id,
             "username": data.get("username", "Unknown"),
             "debate_id": debate_id,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         await manager.broadcast_to_debate(debate_id, message, exclude_user=user_id)
@@ -202,7 +202,7 @@ class MessageHandler:
             "user_id": user_id,
             "username": data.get("username", "Unknown"),
             "debate_id": debate_id,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         await manager.broadcast_to_debate(debate_id, message, exclude_user=user_id)
@@ -218,7 +218,7 @@ class MessageHandler:
             "user_id": user_id,
             "debate_id": debate_id,
             "vote": data["vote"],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "vote_id": data.get("vote_id")
         }
         
@@ -265,7 +265,7 @@ class MessageHandler:
             "error_code": error_code,
             "error_message": error_message,
             "details": details,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     @staticmethod
@@ -277,7 +277,7 @@ class MessageHandler:
             "username": username,
             "debate_id": debate_id,
             "active_users_count": active_count,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     @staticmethod
@@ -289,7 +289,7 @@ class MessageHandler:
             "username": username,
             "debate_id": debate_id,
             "active_users_count": active_count,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     @staticmethod
@@ -299,7 +299,7 @@ class MessageHandler:
             "type": "active_users",
             "debate_id": debate_id,
             "users": users,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     @staticmethod
@@ -311,7 +311,7 @@ class MessageHandler:
             "for_count": for_count,
             "against_count": against_count,
             "vote_id": vote_id,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
 
 

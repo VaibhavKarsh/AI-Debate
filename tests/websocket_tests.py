@@ -6,7 +6,7 @@ Comprehensive testing of real-time debate communication.
 import pytest
 import asyncio
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 from fastapi.testclient import TestClient
 
@@ -441,8 +441,8 @@ class TestDebateRoom:
             user_id="user1",
             username="Alice",
             debate_id="debate1",
-            connected_at=datetime.utcnow(),
-            last_heartbeat=datetime.utcnow()
+            connected_at=datetime.now(timezone.utc),
+            last_heartbeat=datetime.now(timezone.utc)
         )
         
         room.add_connection("user1", ws, metadata)
@@ -458,8 +458,8 @@ class TestDebateRoom:
             user_id="user1",
             username="Alice",
             debate_id="debate1",
-            connected_at=datetime.utcnow(),
-            last_heartbeat=datetime.utcnow()
+            connected_at=datetime.now(timezone.utc),
+            last_heartbeat=datetime.now(timezone.utc)
         )
         
         room.add_connection("user1", ws, metadata)
@@ -479,15 +479,15 @@ class TestDebateRoom:
             user_id="user1",
             username="Alice",
             debate_id="debate1",
-            connected_at=datetime.utcnow(),
-            last_heartbeat=datetime.utcnow()
+            connected_at=datetime.now(timezone.utc),
+            last_heartbeat=datetime.now(timezone.utc)
         )
         meta2 = ConnectionMetadata(
             user_id="user2",
             username="Bob",
             debate_id="debate1",
-            connected_at=datetime.utcnow(),
-            last_heartbeat=datetime.utcnow()
+            connected_at=datetime.now(timezone.utc),
+            last_heartbeat=datetime.now(timezone.utc)
         )
         
         room.add_connection("user1", ws1, meta1)
@@ -507,8 +507,8 @@ class TestDebateRoom:
             user_id="user1",
             username="Alice",
             debate_id="debate1",
-            connected_at=datetime.utcnow(),
-            last_heartbeat=datetime.utcnow()
+            connected_at=datetime.now(timezone.utc),
+            last_heartbeat=datetime.now(timezone.utc)
         )
         
         room.add_connection("user1", ws, meta)

@@ -493,6 +493,150 @@ async def get_available_models():
             return []
 
 
+async def get_round_scores(debate_id: str, round_number: int):
+    """Fetch judge scores for a specific round"""
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        try:
+            response = await client.get(
+                f"{API_BASE_URL}/api/tournament/{debate_id}/scores/{round_number}"
+            )
+            return response.json()
+        except Exception as e:
+            st.warning(f"Could not fetch scores: {e}")
+            return None
+
+
+def display_judge_scores(scores_data: dict):
+    """Display judges' deliberation and scores"""
+    if not scores_data or not scores_data.get("scores"):
+        return
+    
+    st.markdown("### ⚖️ Judges' Deliberation & Scores")
+    
+    # Judge info
+    judge_info = {
+        "judge_1": {"name": "🎯 Judge Aria", "specialty": "Logic", "emoji": "⚖️"},
+        "judge_2": {"name": "💬 Judge Marcus", "specialty": "Persuasiveness", "emoji": "⚖️"},
+        "judge_3": {"name": "📋 Judge Sophia", "specialty": "Evidence", "emoji": "⚖️"},
+    }
+    
+    by_agent = scores_data.get("by_agent", {})
+    by_judge = scores_data.get("by_judge", {})
+    
+    # Create tabs for different views
+    tab1, tab2, tab3 = st.tabs(["📊 By Agent", "⚖️ By Judge", "🏆 Final Totals"])
+    
+    # TAB 1: Scores by Agent
+    with tab1:
+        for agent_id, agent_scores in by_agent.items():
+            # Agent name
+            agent_config = AGENT_CONFIG.get(agent_id, {"emoji": "🤖", "name": agent_id})
+            
+            with st.expander(f"{agent_config['emoji']} {agent_config['name']}", expanded=True):
+                # Create scoreboard
+                cols = st.columns(3)
+                
+                for score_data in agent_scores:
+                    judge_id = score_data["judge_id"]
+                    judge_name = judge_info.get(judge_id, {}).get("name", judge_id)
+                    
+                    with cols[0] if judge_id == "judge_1" else (cols[1] if judge_id == "judge_2" else cols[2]):
+                        st.markdown(f"**{judge_name}**")
+                        
+                        total = score_data["total_score"]
+                        
+                        # Color code based on score
+                        if total >= 22:
+                            color = "🟢"  # Excellent
+                        elif total >= 18:
+                            color = "🟡"  # Good
+                        elif total >= 14:
+                            color = "🟠"  # Fair
+                        else:
+                            color = "🔴"  # Poor
+                        
+                        st.metric("Score", f"{total:.1f}/25", f"{color}", label_visibility="collapsed")
+                        
+                        # Breakdown
+                        st.caption(f"Logic: {score_data.get('logic_score', 0):.1f}")
+                        st.caption(f"Persuasiveness: {score_data.get('persuasiveness_score', 0):.1f}")
+                        st.caption(f"Evidence: {score_data.get('evidence_score', 0):.1f}")
+                        st.caption(f"Refutation: {score_data.get('refutation_score', 0):.1f}")
+    
+    # TAB 2: Scores by Judge
+    with tab2:
+        for judge_id, judge_scores in by_judge.items():
+            judge_details = judge_info.get(judge_id, {"name": judge_id, "specialty": ""})
+            
+            with st.expander(f"{judge_details['name']} - {judge_details['specialty']}", expanded=True):
+                # Rank agents by this judge's scores
+                ranked = sorted(judge_scores, key=lambda x: x["total_score"], reverse=True)
+                
+                for rank, score_data in enumerate(ranked, 1):
+                    agent_id = score_data["agent_id"]
+                    agent_config = AGENT_CONFIG.get(agent_id, {"emoji": "🤖", "name": agent_id})
+                    total = score_data["total_score"]
+                    
+                    # Medal
+                    if rank == 1:
+                        medal = "🥇"
+                    elif rank == 2:
+                        medal = "🥈"
+                    elif rank == 3:
+                        medal = "🥉"
+                    else:
+                        medal = f"#{rank}"
+                    
+                    # Progress bar
+                    col1, col2 = st.columns([1, 4])
+                    with col1:
+                        st.write(f"{medal}")
+                    with col2:
+                        percentage = (total / 25) * 100
+                        st.progress(percentage / 100, text=f"{agent_config['name']}: {total:.1f}/25")
+    
+    # TAB 3: Final Totals
+    with tab3:
+        final_totals = scores_data.get("final_totals", {})
+        
+        if final_totals:
+            # Sort by score
+            sorted_agents = sorted(final_totals.items(), key=lambda x: x[1], reverse=True)
+            
+            st.markdown("**Final Scores Across All Judges:**")
+            
+            for rank, (agent_id, total_score) in enumerate(sorted_agents, 1):
+                agent_config = AGENT_CONFIG.get(agent_id, {"emoji": "🤖", "name": agent_id})
+                
+                # Medal
+                if rank == 1:
+                    medal = "🥇"
+                    color = "gold"
+                elif rank == 2:
+                    medal = "🥈"
+                    color = "silver"
+                elif rank == 3:
+                    medal = "🥉"
+                    color = "orange"
+                else:
+                    medal = f"#{rank}"
+                    color = "gray"
+                
+                avg_score = total_score / 3  # 3 judges
+                max_possible = 75  # 3 judges * 25 max
+                percentage = (total_score / max_possible) * 100
+                
+                st.markdown(f"""
+                <div style="background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); padding: 12px; border-radius: 8px; margin: 10px 0; color: white; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: bold; font-size: 1.1em;">{medal} {agent_config['emoji']} {agent_config['name']}</span>
+                    <span style="font-size: 1.3em; font-weight: bold;">{total_score:.1f} / 75 pts</span>
+                </div>
+                """, unsafe_allow_html=True)
+                
+                # Show percentage bar
+                st.progress(percentage / 100)
+
+
 async def run_complete_tournament(debate_id: str, status_placeholder, display_container):
     """Run the entire tournament with simple real-time streaming display"""
     async with httpx.AsyncClient(timeout=600.0) as client:
@@ -597,6 +741,12 @@ async def run_complete_tournament(debate_id: str, status_placeholder, display_co
                 f"{API_BASE_URL}/api/tournament/{debate_id}/score-round/1"
             )
             await asyncio.sleep(2)
+            
+            # Display Round 1 scores
+            scores_data = await get_round_scores(debate_id, 1)
+            if scores_data:
+                display_judge_scores(scores_data)
+                await asyncio.sleep(3)  # Give time to read scores
             
             # Step 5: Determine elimination
             status_placeholder.markdown('<div class="status-banner">🔍 Determining elimination...</div>', unsafe_allow_html=True)
@@ -704,6 +854,12 @@ async def run_complete_tournament(debate_id: str, status_placeholder, display_co
                 f"{API_BASE_URL}/api/tournament/{debate_id}/score-round/2"
             )
             await asyncio.sleep(2)
+            
+            # Display Round 2 scores
+            scores_data = await get_round_scores(debate_id, 2)
+            if scores_data:
+                display_judge_scores(scores_data)
+                await asyncio.sleep(3)  # Give time to read scores
             
             # Step 11: Determine winner
             status_placeholder.markdown('<div class="status-banner">🏆 Determining winner...</div>', unsafe_allow_html=True)

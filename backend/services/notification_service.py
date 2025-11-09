@@ -5,7 +5,7 @@ Manages all notification operations: email, in-app, and push-ready.
 
 import logging
 import asyncio
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
 from enum import Enum
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_serializer
@@ -82,7 +82,7 @@ class Notification(BaseModel):
     data: Dict[str, Any] = Field(default_factory=dict)
     read: bool = False
     read_at: Optional[datetime] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     expires_at: Optional[datetime] = None
     
     model_config = ConfigDict()
@@ -167,7 +167,7 @@ class NotificationStore:
             for notif in notifications:
                 if notif.id == notification_id:
                     notif.read = True
-                    notif.read_at = datetime.utcnow()
+                    notif.read_at = datetime.now(timezone.utc)
                     return True
         return False
     
@@ -261,7 +261,7 @@ class EmailService:
                 "user_id": user_id,
                 "template_id": template_id,
                 "subject": subject,
-                "sent_at": datetime.utcnow().isoformat(),
+                "sent_at": datetime.now(timezone.utc).isoformat(),
                 "data": data
             })
             
@@ -284,7 +284,7 @@ class NotificationService:
     def _generate_notification_id(self) -> str:
         """Generate unique notification ID"""
         self.notification_id_counter += 1
-        return f"notif_{self.notification_id_counter}_{datetime.utcnow().timestamp()}"
+        return f"notif_{self.notification_id_counter}_{datetime.now(timezone.utc).timestamp()}"
     
     async def create_notification(
         self,

@@ -568,6 +568,104 @@ async def get_tournament_status(
         )
 
 
+@router.get("/{debate_id}/scores/{round_number}")
+async def get_round_scores(
+    debate_id: str,
+    round_number: int,
+    db: Session = Depends(get_db),
+):
+    """
+    Get judge scores for a specific round.
+    
+    Args:
+        debate_id: ID of debate
+        round_number: Round number (1 or 2)
+        
+    Returns:
+        Judge scores organized by agent and judge
+    """
+    try:
+        from database.models import ScoreModel
+        
+        # Get all scores for this round
+        scores = db.query(ScoreModel).filter(
+            ScoreModel.debate_id == debate_id,
+            ScoreModel.round_number == round_number
+        ).all()
+        
+        if not scores:
+            return {
+                "debate_id": debate_id,
+                "round_number": round_number,
+                "scores": [],
+                "by_agent": {},
+                "by_judge": {},
+                "final_totals": {}
+            }
+        
+        # Organize by agent and judge
+        by_agent = {}
+        by_judge = {}
+        final_totals = {}
+        
+        for score in scores:
+            # By agent
+            if score.agent_id not in by_agent:
+                by_agent[score.agent_id] = []
+            by_agent[score.agent_id].append({
+                "judge_id": score.judge_id,
+                "logic_score": score.logic_score,
+                "persuasiveness_score": score.persuasiveness_score,
+                "evidence_score": score.evidence_score,
+                "refutation_score": score.refutation_score,
+                "total_score": score.total_score,
+            })
+            
+            # By judge
+            if score.judge_id not in by_judge:
+                by_judge[score.judge_id] = []
+            by_judge[score.judge_id].append({
+                "agent_id": score.agent_id,
+                "logic_score": score.logic_score,
+                "persuasiveness_score": score.persuasiveness_score,
+                "evidence_score": score.evidence_score,
+                "refutation_score": score.refutation_score,
+                "total_score": score.total_score,
+            })
+            
+            # Final totals
+            if score.agent_id not in final_totals:
+                final_totals[score.agent_id] = 0
+            final_totals[score.agent_id] += score.total_score
+        
+        # Convert to list format
+        scores_list = [{
+            "agent_id": s.agent_id,
+            "judge_id": s.judge_id,
+            "logic_score": s.logic_score,
+            "persuasiveness_score": s.persuasiveness_score,
+            "evidence_score": s.evidence_score,
+            "refutation_score": s.refutation_score,
+            "total_score": s.total_score,
+        } for s in scores]
+        
+        return {
+            "debate_id": debate_id,
+            "round_number": round_number,
+            "scores": scores_list,
+            "by_agent": by_agent,
+            "by_judge": by_judge,
+            "final_totals": final_totals
+        }
+    
+    except Exception as e:
+        logger.error(f"Error getting round scores: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e),
+        )
+
+
 @router.post("/{debate_id}/complete")
 async def complete_tournament(
     debate_id: str,

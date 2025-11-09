@@ -5,7 +5,7 @@ Manages real-time debate operations and state synchronization.
 
 import logging
 from typing import Dict, List, Optional, Any
-from datetime import datetime
+from datetime import datetime, timezone
 from websockets.manager import manager as ws_manager
 from websockets.handlers import handler as msg_handler
 
@@ -98,7 +98,7 @@ class RealTimeService:
                 "debate_id": debate_id,
                 "content": content,
                 "message_id": message_id,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "edited": False
             }
             
@@ -147,7 +147,7 @@ class RealTimeService:
                 "type": "debate_update",
                 "debate_id": debate_id,
                 "debate_data": debate_data,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
             
             await ws_manager.broadcast_to_debate(debate_id, message)
@@ -172,7 +172,7 @@ class RealTimeService:
                 "current_round": current_round,
                 "round_name": round_name,
                 "next_speaker": next_speaker,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
             
             await ws_manager.broadcast_to_debate(debate_id, message)
@@ -201,7 +201,7 @@ class RealTimeService:
                 "winner": winner,
                 "final_votes_for": final_votes_for,
                 "final_votes_against": final_votes_against,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
             
             await ws_manager.broadcast_to_debate(debate_id, message)

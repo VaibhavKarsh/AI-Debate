@@ -3,7 +3,7 @@ Authentication service for user management.
 Handles JWT token generation, password hashing, and user validation.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 import jwt
 from passlib.context import CryptContext
@@ -41,11 +41,11 @@ class AuthService:
         if expires_delta is None:
             expires_delta = timedelta(hours=settings.ACCESS_TOKEN_EXPIRE_HOURS)
         
-        expire = datetime.utcnow() + expires_delta
+        expire = datetime.now(timezone.utc) + expires_delta
         to_encode = {
             "sub": user_id,
             "exp": expire,
-            "iat": datetime.utcnow(),
+            "iat": datetime.now(timezone.utc),
             "type": "access"
         }
         
@@ -62,11 +62,11 @@ class AuthService:
         if expires_delta is None:
             expires_delta = timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
         
-        expire = datetime.utcnow() + expires_delta
+        expire = datetime.now(timezone.utc) + expires_delta
         to_encode = {
             "sub": user_id,
             "exp": expire,
-            "iat": datetime.utcnow(),
+            "iat": datetime.now(timezone.utc),
             "type": "refresh"
         }
         

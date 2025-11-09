@@ -4,7 +4,7 @@ Handles all WebSocket connections, rooms, and message broadcasting.
 """
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Set, List, Optional, Callable, Any
 from fastapi import WebSocket
 from pydantic import BaseModel, ConfigDict
@@ -38,7 +38,7 @@ class DebateRoom:
         self.metadata: Dict[str, ConnectionMetadata] = {}
         self.message_history: List[Dict[str, Any]] = []
         self.max_history = 100
-        self.created_at = datetime.utcnow()
+        self.created_at = datetime.now(timezone.utc)
         
     def add_connection(self, user_id: str, websocket: WebSocket, metadata: ConnectionMetadata):
         """Add connection to room"""
@@ -139,8 +139,8 @@ class ConnectionManager:
                 user_id=user_id,
                 username=username,
                 debate_id=debate_id,
-                connected_at=datetime.utcnow(),
-                last_heartbeat=datetime.utcnow()
+                connected_at=datetime.now(timezone.utc),
+                last_heartbeat=datetime.now(timezone.utc)
             )
             
             self.debates[debate_id].add_connection(user_id, websocket, metadata)
@@ -183,7 +183,7 @@ class ConnectionManager:
     ):
         """Broadcast message to all users in a debate"""
         if debate_id in self.debates:
-            message["timestamp"] = datetime.utcnow().isoformat()
+            message["timestamp"] = datetime.now(timezone.utc).isoformat()
             self.debates[debate_id].add_to_history(message)
             await self.debates[debate_id].broadcast(message, exclude_user)
     
@@ -195,7 +195,7 @@ class ConnectionManager:
     ) -> bool:
         """Send message to specific user in debate"""
         if debate_id in self.debates:
-            message["timestamp"] = datetime.utcnow().isoformat()
+            message["timestamp"] = datetime.now(timezone.utc).isoformat()
             return await self.debates[debate_id].send_to_user(user_id, message)
         return False
     
@@ -236,7 +236,7 @@ class ConnectionManager:
     async def cleanup_inactive_connections(self, timeout_seconds: int = 300):
         """Clean up inactive connections (for heartbeat monitoring)"""
         async with self.lock:
-            now = datetime.utcnow()
+            now = datetime.now(timezone.utc)
             inactive_users = []
             
             for debate_id, room in list(self.debates.items()):
@@ -253,7 +253,7 @@ class ConnectionManager:
     async def update_heartbeat(self, user_id: str, debate_id: str):
         """Update user's last heartbeat"""
         if debate_id in self.debates and user_id in self.debates[debate_id].metadata:
-            self.debates[debate_id].metadata[user_id].last_heartbeat = datetime.utcnow()
+            self.debates[debate_id].metadata[user_id].last_heartbeat = datetime.now(timezone.utc)
 
 
 # Global instance

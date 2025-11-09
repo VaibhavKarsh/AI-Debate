@@ -6,7 +6,7 @@ Business logic for voting, reactions, side selection, and engagement tracking.
 from typing import List, Optional, Dict
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from collections import defaultdict
 
 from database.engagement_models import (
@@ -51,7 +51,7 @@ class VotingService:
             # Update existing vote
             existing_vote.vote_value = request.vote_value
             existing_vote.vote_type = request.vote_type.value
-            existing_vote.updated_at = datetime.utcnow()
+            existing_vote.updated_at = datetime.now(timezone.utc)
             self.db.commit()
             self.db.refresh(existing_vote)
             vote = existing_vote
@@ -136,7 +136,7 @@ class VotingService:
             # Update existing vote
             existing_vote.rating = request.rating
             existing_vote.comment = request.comment
-            existing_vote.updated_at = datetime.utcnow()
+            existing_vote.updated_at = datetime.now(timezone.utc)
             self.db.commit()
             self.db.refresh(existing_vote)
             vote = existing_vote
@@ -214,8 +214,8 @@ class VotingService:
                 existing_selection.side_name = request.side_name
                 existing_selection.confidence_level = request.confidence_level
                 existing_selection.selection_count += 1
-                existing_selection.last_switched_at = datetime.utcnow()
-                existing_selection.updated_at = datetime.utcnow()
+                existing_selection.last_switched_at = datetime.now(timezone.utc)
+                existing_selection.updated_at = datetime.now(timezone.utc)
                 self.db.commit()
                 self.db.refresh(existing_selection)
                 
@@ -224,7 +224,7 @@ class VotingService:
             else:
                 # Just updating confidence level
                 existing_selection.confidence_level = request.confidence_level
-                existing_selection.updated_at = datetime.utcnow()
+                existing_selection.updated_at = datetime.now(timezone.utc)
                 self.db.commit()
                 self.db.refresh(existing_selection)
             
@@ -448,7 +448,7 @@ class VotingService:
             EngagementMetrics.user_id == user_id
         ).first()
         
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         
         if not metrics:
             # Create new metrics record
@@ -571,7 +571,7 @@ class VotingService:
             aggregation.upvotes = upvotes
             aggregation.downvotes = downvotes
             aggregation.average_rating = average_rating
-            aggregation.last_updated = datetime.utcnow()
+            aggregation.last_updated = datetime.now(timezone.utc)
         
         self.db.commit()
     
@@ -686,7 +686,7 @@ class VotingService:
             for key, value in summary_data.items():
                 if key != "debate_id":
                     setattr(summary, key, value)
-            summary.generated_at = datetime.utcnow()
+            summary.generated_at = datetime.now(timezone.utc)
         
         self.db.commit()
         self.db.refresh(summary)
@@ -752,7 +752,7 @@ class VotingService:
     async def get_engagement_dashboard(self, debate_id: str) -> EngagementDashboardResponse:
         """Get live engagement dashboard data"""
         # Count active viewers (interacted in last 5 minutes)
-        five_minutes_ago = datetime.utcnow() - timedelta(minutes=5)
+        five_minutes_ago = datetime.now(timezone.utc) - timedelta(minutes=5)
         active_viewers = self.db.query(func.count(func.distinct(EngagementMetrics.user_id))).filter(
             EngagementMetrics.debate_id == debate_id,
             EngagementMetrics.last_interaction_at >= five_minutes_ago

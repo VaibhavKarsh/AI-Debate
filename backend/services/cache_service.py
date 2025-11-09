@@ -5,7 +5,7 @@ Redis-compatible in-memory caching with decorators.
 
 import asyncio
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, Optional
 from functools import wraps
 import json
@@ -17,7 +17,7 @@ class CacheEntry:
     """Cache entry with TTL"""
     def __init__(self, value: Any, ttl: Optional[int] = None):
         self.value = value
-        self.created_at = datetime.utcnow()
+        self.created_at = datetime.now(timezone.utc)
         self.ttl = ttl
         self.hits = 0
     
@@ -25,7 +25,7 @@ class CacheEntry:
         """Check if entry is expired"""
         if self.ttl is None:
             return False
-        elapsed = (datetime.utcnow() - self.created_at).total_seconds()
+        elapsed = (datetime.now(timezone.utc) - self.created_at).total_seconds()
         return elapsed > self.ttl
     
     def access(self):

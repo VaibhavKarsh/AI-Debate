@@ -824,7 +824,7 @@ Return ONLY the new topic as a single sentence (max 100 characters). No explanat
         async for chunk in stream_response(
             prompt=prompt,
             system="You are a panel of expert debate judges. Generate a compelling, focused topic for the final round.",
-            model=get_difficulty_settings(debate.difficulty).get("model"),
+            model=debate.judge_model,
             temperature=0.7,
             top_p=0.9,
         ):
